@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import de.maxhenkel.voicechat.Voicechat;
+import de.maxhenkel.voicechat.voice.common.PlayerState;
+import de.maxhenkel.voicechat.voice.server.PlayerStateManager;
+
 public class NickCommand implements CommandExecutor, TabCompleter {
 
     private final NickManager nickManager;
@@ -22,6 +26,22 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         this.nickManager = nickManager;
         this.refresher = refresher;
     }
+    
+    private void updateVoiceChatName(Player player) {
+    if (Voicechat.SERVER == null || Voicechat.SERVER.getServer() == null) {
+        return;
+    }
+
+    PlayerStateManager manager =
+            Voicechat.SERVER.getServer().getPlayerStateManager();
+
+    PlayerState state = manager.getState(player.getUniqueId());
+
+    if (state != null) {
+        state.setName(nickManager.getDisplay(player));
+        manager.broadcastState(player, state);
+    }
+}
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -46,12 +66,14 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setHidden(target.getUniqueId(), true);
                 refresher.refresh(target, before);
+                updateVoiceChatName(target);
                 sender.sendMessage(Component.text("The player is now hidden as " + NickManager.HIDDEN_NAME + ".", NamedTextColor.GREEN));
             }
             case "reveal" -> {
                 UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setHidden(target.getUniqueId(), false);
                 refresher.refresh(target, before);
+                updateVoiceChatName(target);
                 sender.sendMessage(Component.text("The player has been revealed.", NamedTextColor.GREEN));
             }
             case "change" -> {
@@ -74,6 +96,7 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setNick(target.getUniqueId(), nick);
                 refresher.refresh(target, before);
+                updateVoiceChatName(target);
                 sender.sendMessage(Component.text("The player now has the nick: " + nick, NamedTextColor.GREEN));
             }
             case "reset" -> {
@@ -81,6 +104,7 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 nickManager.setNick(target.getUniqueId(), null);
                 nickManager.setHidden(target.getUniqueId(), false);
                 refresher.refresh(target, before);
+                updateVoiceChatName(target);
                 sender.sendMessage(Component.text("Default nick and visibility have been restored.", NamedTextColor.GREEN));
             }
             default -> sender.sendMessage(Component.text("Usage: /nick <player> <hide|reveal|change|reset> [new_nick]", NamedTextColor.YELLOW));
