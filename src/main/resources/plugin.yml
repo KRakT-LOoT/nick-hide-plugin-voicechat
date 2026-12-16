@@ -6,6 +6,8 @@ api-version: '1.21'
 
 authors: [ ZaQsu ]
 website: https://zaqsu.pl
+dependencies:
+  - voicechat
 
 commands:
   nick:
