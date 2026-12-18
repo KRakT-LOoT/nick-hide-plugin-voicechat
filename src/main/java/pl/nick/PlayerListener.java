@@ -46,6 +46,7 @@ public class PlayerListener implements Listener {
         Player player = event.getPlayer();
         nickManager.rememberName(player.getUniqueId(), player.getName());
         NickUtil.apply(player, nickManager);
+        NickCommand.updateVoiceChatName(target);
 
         if (nickManager.isDisguised(player.getUniqueId())) {
             event.joinMessage(Component.translatable("multiplayer.player.joined", NamedTextColor.YELLOW,
